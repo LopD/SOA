@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet';
 import L from 'leaflet';
 import axios from 'axios';
-import './TourViewer.css';
+import './TourExecution.css';
 
 // Fix default markers
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -66,19 +66,16 @@ const TourExecution: React.FC<TourExecutionProps> = ({ token }) => {
   const [currentPosition, setCurrentPosition] = useState<{lat: number, lng: number} | null>(null);
   const [proximityChecking, setProximityChecking] = useState<boolean>(false);
 
-  // Load active sessions on mount
   useEffect(() => {
     loadActiveSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Set up periodic position checking
   const checkPositionPeriodically = useCallback(() => {
     if (!activeSession || activeSession.status !== 'active') return;
 
     const intervalId = setInterval(async () => {
       try {
-        // First get current position
         const positionResponse = await axios.get('http://localhost:8080/api/position/my-position', {
           headers: { Authorization: `Bearer ${token}` }
         });
@@ -87,7 +84,6 @@ const TourExecution: React.FC<TourExecutionProps> = ({ token }) => {
           const { latitude, longitude } = positionResponse.data;
           setCurrentPosition({ lat: latitude, lng: longitude });
 
-          // Then check proximity to key points
           setProximityChecking(true);
           const checkResponse = await axios.post(
             `http://localhost:8080/api/execution/${activeSession._id}/check-position`,
@@ -98,8 +94,6 @@ const TourExecution: React.FC<TourExecutionProps> = ({ token }) => {
           if (checkResponse.data.newKeyPointCompleted) {
             setMessage(`🎉 Key point completed! (${checkResponse.data.completedCount}/${checkResponse.data.totalKeyPoints})`);
             setTimeout(() => setMessage(''), 5000);
-            
-            // Update session data
             setActiveSession(checkResponse.data.session);
           }
         }
@@ -111,7 +105,7 @@ const TourExecution: React.FC<TourExecutionProps> = ({ token }) => {
       } finally {
         setProximityChecking(false);
       }
-    }, 2000); // Check every 2 seconds (testing mode - faster checks)
+    }, 2000);
 
     return intervalId;
   }, [activeSession, token]);
@@ -133,7 +127,7 @@ const TourExecution: React.FC<TourExecutionProps> = ({ token }) => {
       });
 
       if (response.data.sessions && response.data.sessions.length > 0) {
-        const session = response.data.sessions[0]; // Get most recent active session
+        const session = response.data.sessions[0];
         setActiveSession(session);
         await loadTourDetails(session.tourId);
       } else {
@@ -224,182 +218,274 @@ const TourExecution: React.FC<TourExecutionProps> = ({ token }) => {
       : 'pending';
   };
 
+  const getProgressPercentage = () => {
+    if (!activeSession || !currentTour) return 0;
+    return Math.round((activeSession.completedKeyPoints.length / currentTour.keyPoints.length) * 100);
+  };
+
   if (loading) {
-    return <div className="tour-execution-loading">Loading active tour session...</div>;
+    return (
+      <div className="execution-container">
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
+          <p>Loading active tour session...</p>
+        </div>
+      </div>
+    );
   }
 
   if (!activeSession || activeSession.status !== 'active') {
     return (
-      <div className="tour-execution-empty">
-        <h2>🎯 Tour Execution</h2>
-        <p>No active tour sessions. Start a tour from the Tours page to begin execution.</p>
-        {message && <div className="message">{message}</div>}
+      <div className="execution-container">
+        <div className="empty-execution">
+          <div className="empty-icon">🎯</div>
+          <h2 className="empty-title">No Active Tour</h2>
+          <p className="empty-text">Start a tour from the Tours page to begin your adventure!</p>
+          {message && (
+            <div className="notification notification-info">
+              <span className="notification-icon">ℹ️</span>
+              <span className="notification-text">{message}</span>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="tour-execution">
-      <div className="execution-header">
-        <h2>🎯 Active Tour: {currentTour?.name}</h2>
-        <div className="execution-status">
-          <span className="status-active">Active</span>
-          <span className="execution-time">
-            Started: {new Date(activeSession.startedAt).toLocaleString()}
-          </span>
+    <div className="execution-container">
+      <div className="execution-hero">
+        <div className="hero-content">
+          <h1 className="hero-title">
+            <span className="hero-icon">🎯</span>
+            {currentTour?.name}
+          </h1>
+          <div className="hero-meta">
+            <span className="status-badge active">🟢 Active</span>
+            <span className="start-time">
+              Started: {new Date(activeSession.startedAt).toLocaleString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+              })}
+            </span>
+          </div>
+        </div>
+
+        <div className="progress-ring-container">
+          <svg className="progress-ring" width="120" height="120">
+            <circle
+              className="progress-ring-circle-bg"
+              stroke="#374151"
+              strokeWidth="8"
+              fill="transparent"
+              r="52"
+              cx="60"
+              cy="60"
+            />
+            <circle
+              className="progress-ring-circle"
+              stroke="url(#gradient)"
+              strokeWidth="8"
+              fill="transparent"
+              r="52"
+              cx="60"
+              cy="60"
+              strokeDasharray={`${2 * Math.PI * 52}`}
+              strokeDashoffset={`${2 * Math.PI * 52 * (1 - getProgressPercentage() / 100)}`}
+            />
+            <defs>
+              <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#10b981" />
+                <stop offset="100%" stopColor="#059669" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div className="progress-text">
+            <span className="progress-percentage">{getProgressPercentage()}%</span>
+            <span className="progress-label">Complete</span>
+          </div>
         </div>
       </div>
 
       {message && (
-        <div className={`message ${message.includes('Error') ? 'error' : 'success'}`}>
-          {message}
-          {proximityChecking && <span className="checking-indicator"> 📡 Checking proximity...</span>}
+        <div className={`notification ${message.includes('Error') ? 'notification-error' : 'notification-success'}`}>
+          <span className="notification-icon">{message.includes('Error') ? '⚠️' : '✓'}</span>
+          <span className="notification-text">{message}</span>
+          {proximityChecking && <span className="checking-pulse">📡 Checking...</span>}
         </div>
       )}
 
-      <div className="execution-content">
-        <div className="execution-map">
-          <MapContainer
-            center={activeSession.currentPosition ? 
-              [activeSession.currentPosition.latitude, activeSession.currentPosition.longitude] :
-              [44.7866, 20.4489]
-            }
-            zoom={15}
-            style={{ height: '400px', width: '100%' }}
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            
-            {/* Current position */}
-            {currentPosition && (
-              <Marker position={[currentPosition.lat, currentPosition.lng]}>
-                <Popup>
-                  <strong>📍 Your Current Position</strong>
-                  <br />
-                  Updated: {new Date().toLocaleTimeString()}
-                </Popup>
-              </Marker>
-            )}
-
-            {/* Tour key points */}
-            {currentTour?.keyPoints.map((keyPoint, index) => {
-              const status = getKeyPointStatus(keyPoint);
-              const iconUrl = status === 'completed' 
-                ? 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png'
-                : index === 0
-                ? 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png'
-                : 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png';
-
-              return (
-                <Marker
-                  key={keyPoint._id}
-                  position={[keyPoint.latitude, keyPoint.longitude]}
-                  icon={new L.Icon({
-                    iconUrl,
-                    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-                    iconSize: [25, 41],
-                    iconAnchor: [12, 41],
-                    popupAnchor: [1, -34],
-                    shadowSize: [41, 41]
-                  })}
-                >
-                  <Popup>
-                    <div className="keypoint-popup">
-                      <strong>{keyPoint.name}</strong>
-                      <p>{keyPoint.description}</p>
-                      <div className={`keypoint-status ${status}`}>
-                        {status === 'completed' ? '✅ Completed' : '⏳ Pending'}
+      <div className="execution-grid">
+        <div className="map-section">
+          <div className="map-card">
+            <div className="map-header">
+              <h3 className="map-title">
+                <span className="map-icon">🗺️</span>
+                Live Map
+              </h3>
+              {proximityChecking && (
+                <span className="proximity-indicator">
+                  <span className="pulse-dot"></span>
+                  Tracking
+                </span>
+              )}
+            </div>
+            <div className="map-wrapper-exec">
+              <MapContainer
+                center={activeSession.currentPosition ? 
+                  [activeSession.currentPosition.latitude, activeSession.currentPosition.longitude] :
+                  [44.7866, 20.4489]
+                }
+                zoom={15}
+                scrollWheelZoom={true}
+                style={{ height: '100%', width: '100%', minHeight: '500px' }}
+              >
+                <TileLayer
+                  attribution='&copy; OpenStreetMap'
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                />
+                
+                {currentPosition && (
+                  <Marker position={[currentPosition.lat, currentPosition.lng]}>
+                    <Popup>
+                      <div className="map-popup">
+                        <strong>📍 Your Position</strong>
+                        <p>Updated: {new Date().toLocaleTimeString()}</p>
                       </div>
-                      {status === 'completed' && (
-                        <small>
-                          Completed: {new Date(
-                            activeSession.completedKeyPoints
-                              .find(cp => cp.keyPointId === keyPoint._id)?.completedAt || ''
-                          ).toLocaleString()}
-                        </small>
-                      )}
-                    </div>
-                  </Popup>
-                </Marker>
-              );
-            })}
+                    </Popup>
+                  </Marker>
+                )}
 
-            {/* Tour route */}
-            {currentTour?.keyPoints && currentTour.keyPoints.length > 1 && (
-              <Polyline
-                positions={currentTour.keyPoints.map(kp => [kp.latitude, kp.longitude])}
-                color="#2196F3"
-                weight={3}
-                opacity={0.7}
-              />
-            )}
-          </MapContainer>
+                {currentTour?.keyPoints.map((keyPoint, index) => {
+                  const status = getKeyPointStatus(keyPoint);
+                  const iconUrl = status === 'completed' 
+                    ? 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png'
+                    : 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png';
+
+                  return (
+                    <Marker
+                      key={keyPoint._id}
+                      position={[keyPoint.latitude, keyPoint.longitude]}
+                      icon={new L.Icon({
+                        iconUrl,
+                        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                        iconSize: [25, 41],
+                        iconAnchor: [12, 41],
+                        popupAnchor: [1, -34],
+                        shadowSize: [41, 41]
+                      })}
+                    >
+                      <Popup>
+                        <div className="map-popup">
+                          <strong>{index + 1}. {keyPoint.name}</strong>
+                          <p>{keyPoint.description}</p>
+                          <div className={`popup-status ${status}`}>
+                            {status === 'completed' ? '✅ Completed' : '⏳ Pending'}
+                          </div>
+                        </div>
+                      </Popup>
+                    </Marker>
+                  );
+                })}
+
+                {currentTour?.keyPoints && currentTour.keyPoints.length > 1 && (
+                  <Polyline
+                    positions={currentTour.keyPoints.map(kp => [kp.latitude, kp.longitude])}
+                    color="#10b981"
+                    weight={4}
+                    opacity={0.7}
+                  />
+                )}
+              </MapContainer>
+            </div>
+          </div>
         </div>
 
-        <div className="execution-sidebar">
-          <div className="progress-section">
-            <h3>📊 Progress</h3>
-            <div className="progress-stats">
-              <div className="progress-item">
-                <span className="progress-label">Key Points Completed:</span>
-                <span className="progress-value">
+        <div className="sidebar-section">
+          <div className="stats-card">
+            <div className="stats-header">
+              <h3 className="stats-title">
+                <span className="stats-icon">📊</span>
+                Progress Stats
+              </h3>
+            </div>
+            <div className="stats-body">
+              <div className="stat-row">
+                <span className="stat-label">Key Points</span>
+                <span className="stat-value">
                   {activeSession.completedKeyPoints.length} / {currentTour?.keyPoints.length || 0}
                 </span>
               </div>
-              <div className="progress-item">
-                <span className="progress-label">Last Activity:</span>
-                <span className="progress-value">
-                  {new Date(activeSession.lastActivity).toLocaleString()}
+              <div className="stat-row">
+                <span className="stat-label">Last Activity</span>
+                <span className="stat-value-time">
+                  {new Date(activeSession.lastActivity).toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="keypoints-list">
-            <h3>🗺️ Key Points</h3>
-            {currentTour?.keyPoints.map((keyPoint, index) => {
-              const status = getKeyPointStatus(keyPoint);
-              return (
-                <div key={keyPoint._id} className={`keypoint-item ${status}`}>
-                  <div className="keypoint-number">{index + 1}</div>
-                  <div className="keypoint-info">
-                    <strong>{keyPoint.name}</strong>
-                    <div className="keypoint-status-badge">
-                      {status === 'completed' ? '✅ Done' : '⏳ Pending'}
+          <div className="keypoints-card">
+            <div className="keypoints-header">
+              <h3 className="keypoints-title">
+                <span className="keypoints-icon">📍</span>
+                Checkpoints
+              </h3>
+            </div>
+            <div className="keypoints-body">
+              {currentTour?.keyPoints.map((keyPoint, index) => {
+                const status = getKeyPointStatus(keyPoint);
+                return (
+                  <div key={keyPoint._id} className={`checkpoint-item ${status}`}>
+                    <div className="checkpoint-marker">
+                      {status === 'completed' ? '✅' : index + 1}
                     </div>
-                    <p className="keypoint-description">{keyPoint.description}</p>
-                  </div>
-                  <div className="keypoint-actions">
+                    <div className="checkpoint-content">
+                      <h4 className="checkpoint-name">{keyPoint.name}</h4>
+                      <p className="checkpoint-desc">{keyPoint.description}</p>
+                      {status === 'completed' && (
+                        <small className="checkpoint-time">
+                          ✓ {new Date(
+                            activeSession.completedKeyPoints.find(cp => cp.keyPointId === keyPoint._id)?.completedAt || ''
+                          ).toLocaleTimeString()}
+                        </small>
+                      )}
+                    </div>
                     {status === 'pending' && (
                       <button
-                        className="btn-check-point"
+                        className="checkpoint-check-btn"
                         onClick={() => manualCompleteKeyPoint(keyPoint._id)}
-                        title="Manually mark as visited"
+                        title="Mark as visited"
                       >
-                        ✓ Check
+                        ✓
                       </button>
                     )}
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
-          <div className="execution-actions">
+          <div className="actions-card">
             <button
               onClick={completeTour}
-              className="btn-complete"
+              className="btn-complete-tour"
               disabled={activeSession.completedKeyPoints.length !== (currentTour?.keyPoints.length || 0)}
             >
-              ✅ Complete Tour
+              <span className="btn-icon">🏆</span>
+              Complete Tour
             </button>
             <button
               onClick={abandonTour}
-              className="btn-abandon"
+              className="btn-abandon-tour"
             >
-              ❌ Abandon Tour
+              <span className="btn-icon">✕</span>
+              Abandon Tour
             </button>
           </div>
         </div>
