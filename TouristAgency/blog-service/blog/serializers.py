@@ -9,6 +9,12 @@ class BlogImageSerializer(serializers.ModelSerializer):
         fields = ['id', 'image', 'alt_text', 'uploaded_at']
 
 
+class BlogImageCreationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BlogImage
+        fields = '__all__'
+
+
 class CommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comment

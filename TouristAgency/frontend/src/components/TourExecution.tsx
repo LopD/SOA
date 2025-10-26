@@ -69,6 +69,7 @@ const TourExecution: React.FC<TourExecutionProps> = ({ token }) => {
   // Load active sessions on mount
   useEffect(() => {
     loadActiveSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Set up periodic position checking

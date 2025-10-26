@@ -19,6 +19,7 @@ const ShoppingCart: React.FC<ShoppingCartProps> = ({ token }) => {
 
   useEffect(() => {
     fetchCart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchCart = async () => {

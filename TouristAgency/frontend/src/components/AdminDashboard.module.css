@@ -1,0 +1,478 @@
+/* AdminDashboard.module.css */
+
+/* Overall wrapper uses a soft darkened background and centered content */
+.wrapper {
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    padding: 22px;
+    background: linear-gradient(180deg, #0f1724 0%, #0b1220 100%);
+    min-height: 100vh;
+    color: #e6eef8;
+  }
+  
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .title {
+    font-size: 20px;
+    margin: 0;
+    letter-spacing: 0.2px;
+  }
+  .refreshBtn {
+    background: linear-gradient(90deg,#7dd3fc,#60a5fa);
+    border: none;
+    color: #08203a;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-weight: 600;
+    box-shadow: 0 6px 14px rgba(96,165,250,0.12);
+    cursor: pointer;
+  }
+  .refreshBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  /* Error */
+  .errorRow {
+    background: linear-gradient(90deg,#ffb4b4,#ff7b7b);
+    color: #320000;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  
+  /* Layout grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 18px;
+  }
+  
+  /* Sidebar */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .statsCard {
+    background: linear-gradient(180deg,#071428,#0b2132);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 10px 25px rgba(2,6,23,0.6);
+  }
+  .stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.03);
+  }
+  .stat:last-child {
+    border-bottom: none;
+  }
+  .statLabel {
+    font-size: 12px;
+    color: #9fb7cf;
+  }
+  .statValue {
+    font-size: 18px;
+    font-weight: 700;
+    color: #e6f7ff;
+  }
+  
+  /* Help card */
+  .helpCard {
+    background: linear-gradient(180deg,#07141a,#0a1b21);
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .helpTitle {
+    font-size: 13px;
+    color: #9fb7cf;
+    margin-bottom: 8px;
+  }
+  .compactBtn {
+    background: #e0f2fe;
+    color: #03263c;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  
+  /* Content */
+  .content {
+    min-height: 420px;
+  }
+  
+  /* Loading and empty */
+  .loadingCenter, .emptyState {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height: 420px;
+    background: linear-gradient(180deg,#071826,#052329);
+    border-radius: 14px;
+    color: #9fb7cf;
+    font-weight: 600;
+  }
+  
+  /* Table card */
+  .tableCard {
+    background: linear-gradient(180deg,#081426,#071a30);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 12px 30px rgba(2,6,23,0.6);
+    overflow: auto;
+  }
+  
+  /* Table */
+  .usersTable {
+    width: 100%;
+    border-collapse: collapse;
+    color: #eaf6ff;
+    min-width: 900px;
+  }
+  
+  /* Head */
+  .usersTable thead th {
+    text-align: left;
+    padding: 12px 10px;
+    font-size: 12px;
+    color: #9fb7cf;
+    letter-spacing: 0.4px;
+    position: sticky;
+    top: 0;
+    background: rgba(6,16,26,0.6);
+    backdrop-filter: blur(4px);
+  }
+  
+  /* Rows */
+  .usersTable tbody tr {
+    border-top: 1px solid rgba(255,255,255,0.02);
+  }
+  .usersTable tbody tr:hover {
+    background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  }
+  
+  /* Blocked row subtle */
+  .rowBlocked {
+    opacity: 0.86;
+  }
+  
+  /* Cells */
+  .usersTable td {
+    padding: 12px 10px;
+    vertical-align: middle;
+    font-size: 13px;
+    color: #dbeffb;
+  }
+  
+  /* Center cells */
+  .centerCell {
+    text-align: center;
+    width: 56px;
+  }
+  
+  /* User cell with avatar */
+  .userCell {
+    display:flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: linear-gradient(135deg,#334155,#0ea5a3);
+    color: #e8fbff;
+    font-weight: 700;
+    box-shadow: 0 6px 12px rgba(14,165,163,0.12);
+  }
+  .username {
+    font-weight: 700;
+    color: #f0fbff;
+  }
+  .smallText {
+    font-size: 12px;
+    color: #9fb7cf;
+  }
+  
+  /* badges */
+  .roleBadge {
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+    display:inline-block;
+  }
+  .adminBadge { background: linear-gradient(90deg,#fef3c7,#fde68a); color:#7c4a00; }
+  .guideBadge { background: linear-gradient(90deg,#d1fae5,#86efac); color:#044d2a; }
+  .touristBadge { background: linear-gradient(90deg,#e9d5ff,#c4b5fd); color:#3b1257; }
+  .defaultBadge { background: rgba(255,255,255,0.04); color:#e6f7ff; }
+  
+  /* status */
+  .statusBadge {
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .statusActive { background: linear-gradient(90deg,#bbf7d0,#86efac); color:#064e3b; }
+  .statusBlocked { background: linear-gradient(90deg,#fecaca,#fca5a5); color:#4a0b0b; }
+  
+  /* action buttons */
+  .actionsWrap {
+    display:flex;
+    gap: 8px;
+    align-items:center;
+  }
+  .blockBtn, .unblockBtn {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 86px;
+    box-shadow: 0 8px 18px rgba(2,6,23,0.45);
+  }
+  .blockBtn {
+    background: linear-gradient(90deg,#ff7b7b,#ff4d4d);
+    color: #2b0606;
+  }
+  .blockBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .unblockBtn {
+    background: linear-gradient(90deg,#7efcbd,#34d399);
+    color: #04392a;
+  }
+  .adminNote {
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    font-size: 12px;
+  }
+  
+  /* small responsive tweak */
+  @media (max-width: 920px) {
+    .grid { grid-template-columns: 1fr; }
+    .sidebar { order: 2; }
+    .content { order: 1; }
+    .usersTable { min-width: 700px; }
+  }
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  /* AdminDashboard.module.css */
+
+.wrapper {
+    font-family: Inter, sans-serif;
+    padding: 2rem;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #0d1117 0%, #0b1528 100%);
+    color: #e5eef8;
+  }
+  
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .title {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .refreshBtn {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .refreshBtn:hover {
+    background: #1e40af;
+  }
+  .refreshBtn:disabled {
+    opacity: 0.5;
+  }
+  
+  /* Error */
+  .errorRow {
+    background: #fee2e2;
+    color: #7f1d1d;
+    padding: 0.8rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+  
+  /* Loading / empty */
+  .loadingCenter,
+  .emptyState {
+    text-align: center;
+    padding: 3rem;
+    color: #9fb7cf;
+  }
+  
+  /* User list */
+  .userList {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  /* Card layout for each user */
+  .userCard {
+    background: #1e293b;
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .userCard:hover {
+    transform: translateY(-3px);
+    background: #273449;
+  }
+  .blockedCard {
+    opacity: 0.85;
+    background: #3f2c2c;
+  }
+  
+  /* Header inside card */
+  .userHeader {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #3b82f6, #1e40af);
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .username {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #f8fafc;
+  }
+  .email {
+    font-size: 0.9rem;
+    color: #9fb7cf;
+  }
+  
+  /* Details */
+  .userDetails {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+  }
+  .badge {
+    display: inline-block;
+    margin-right: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .adminBadge {
+    background: #fde68a;
+    color: #7c2d12;
+  }
+  .guideBadge {
+    background: #bbf7d0;
+    color: #065f46;
+  }
+  .touristBadge {
+    background: #ddd6fe;
+    color: #4c1d95;
+  }
+  .defaultBadge {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+  .statusActive {
+    background: #86efac;
+    color: #064e3b;
+  }
+  .statusBlocked {
+    background: #fca5a5;
+    color: #7f1d1d;
+  }
+  .date {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+  }
+  
+  /* Actions */
+  .actions {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .blockBtn,
+  .unblockBtn {
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .blockBtn {
+    background: #ef4444;
+    color: #fff;
+  }
+  .blockBtn:hover {
+    background: #b91c1c;
+  }
+  .unblockBtn {
+    background: #10b981;
+    color: #fff;
+  }
+  .unblockBtn:hover {
+    background: #047857;
+  }
+  

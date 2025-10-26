@@ -9,7 +9,7 @@ export interface User {
   blockedByUsername?: string;
 }
 
-export type UserRole = 'vodič' | 'turista' | 'administrator';
+export type UserRole = 'guide' | 'tourist' | 'administrator';
 export type UserStatus = 'active' | 'blocked';
 
 export interface UserRegistration {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios, { AxiosError } from 'axios';
+import './FollowManagement.css';
 
 interface User {
   id: number;
@@ -38,6 +39,7 @@ const FollowManagement: React.FC<FollowManagementProps> = ({ token }) => {
 
   useEffect(() => {
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchData = async () => {
@@ -121,7 +123,7 @@ const FollowManagement: React.FC<FollowManagementProps> = ({ token }) => {
       
       setMessage('Successfully followed user!');
       setTimeout(() => setMessage(''), 3000);
-      fetchData(); // Refresh all data
+      fetchData();
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       console.error('Follow error:', error);
@@ -139,7 +141,7 @@ const FollowManagement: React.FC<FollowManagementProps> = ({ token }) => {
       
       setMessage('Successfully unfollowed user!');
       setTimeout(() => setMessage(''), 3000);
-      fetchData(); // Refresh all data
+      fetchData();
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       setError(axiosError.response?.data?.error || 'Error unfollowing user');
@@ -161,36 +163,57 @@ const FollowManagement: React.FC<FollowManagementProps> = ({ token }) => {
   };
 
   const formatDate = (dateString: string): string => {
-    return new Date(dateString).toLocaleDateString('sr-RS');
+    return new Date(dateString).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
   };
 
   const renderUserCard = (user: User, showFollowButton: boolean = true, isFollowing: boolean = false) => (
-    <div key={user.id} className="user-card">
-      <div className="user-info">
-        <h4>{user.username}</h4>
-        <span className={`role-badge ${user.role}`}>{user.role}</span>
-        {user.followedAt && (
-          <p className="follow-date">Followed: {formatDate(user.followedAt)}</p>
-        )}
-        {user.mutualFriends && user.mutualFriends > 0 && (
-          <p className="mutual-friends">{user.mutualFriends} mutual connections</p>
-        )}
+    <div key={user.id} className="follow-user-card">
+      <div className="user-avatar">
+        {user.username.charAt(0).toUpperCase()}
+      </div>
+      
+      <div className="user-details">
+        <div className="user-header">
+          <h4 className="user-name">{user.username}</h4>
+          <span className={`user-role-badge role-${user.role}`}>{user.role}</span>
+        </div>
+        
+        <div className="user-meta">
+          {user.followedAt && (
+            <span className="meta-info">
+              <span className="meta-icon">📅</span>
+              Followed {formatDate(user.followedAt)}
+            </span>
+          )}
+          {user.mutualFriends && user.mutualFriends > 0 && (
+            <span className="meta-info mutual">
+              <span className="meta-icon">👥</span>
+              {user.mutualFriends} mutual connection{user.mutualFriends !== 1 ? 's' : ''}
+            </span>
+          )}
+        </div>
       </div>
       
       {showFollowButton && user.id !== getCurrentUserId() && (
-        <div className="user-actions">
+        <div className="user-action">
           {isFollowing ? (
             <button 
-              className="btn btn-sm btn-danger"
+              className="action-btn unfollow-btn"
               onClick={() => handleUnfollow(user.id)}
             >
-              Unfollow
+              <span className="btn-icon">✓</span>
+              Following
             </button>
           ) : (
             <button 
-              className="btn btn-sm btn-primary"
+              className="action-btn follow-btn"
               onClick={() => handleFollow(user.id)}
             >
+              <span className="btn-icon">+</span>
               Follow
             </button>
           )}
@@ -200,61 +223,119 @@ const FollowManagement: React.FC<FollowManagementProps> = ({ token }) => {
   );
 
   if (loading) {
-    return <div className="loading">Loading...</div>;
+    return (
+      <div className="follow-container">
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
+          <p>Loading connections...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="follow-management">
-      <div className="follow-header">
-        <h2>Follow Management</h2>
+    <div className="follow-container">
+      <div className="follow-hero">
+        <div className="hero-content">
+          <h1 className="hero-title">
+            <span className="hero-icon">👥</span>
+            Connections
+          </h1>
+          <p className="hero-subtitle">Manage your network and discover new people</p>
+        </div>
         
-        <div className="follow-stats">
-          <div className="stat-item">
-            <span className="stat-value">{stats.followingCount}</span>
-            <span className="stat-label">Following</span>
+        <div className="stats-cards">
+          <div className="stat-card following-stat">
+            <div className="stat-icon-wrapper">
+              <span className="stat-icon">👤</span>
+            </div>
+            <div className="stat-content">
+              <span className="stat-number">{stats.followingCount}</span>
+              <span className="stat-label">Following</span>
+            </div>
           </div>
-          <div className="stat-item">
-            <span className="stat-value">{stats.followersCount}</span>
-            <span className="stat-label">Followers</span>
+          
+          <div className="stat-card followers-stat">
+            <div className="stat-icon-wrapper">
+              <span className="stat-icon">👥</span>
+            </div>
+            <div className="stat-content">
+              <span className="stat-number">{stats.followersCount}</span>
+              <span className="stat-label">Followers</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {error && <div className="error">{error}</div>}
-      {message && <div className="success">{message}</div>}
+      {error && (
+        <div className="notification notification-error">
+          <span className="notification-icon">⚠️</span>
+          <span className="notification-text">{error}</span>
+        </div>
+      )}
+      
+      {message && (
+        <div className="notification notification-success">
+          <span className="notification-icon">✓</span>
+          <span className="notification-text">{message}</span>
+        </div>
+      )}
 
-      <div className="follow-tabs">
-        <button 
-          className={`tab-btn ${activeTab === 'following' ? 'active' : ''}`}
-          onClick={() => setActiveTab('following')}
-        >
-          Following ({following.length})
-        </button>
-        <button 
-          className={`tab-btn ${activeTab === 'followers' ? 'active' : ''}`}
-          onClick={() => setActiveTab('followers')}
-        >
-          Followers ({followers.length})
-        </button>
-        <button 
-          className={`tab-btn ${activeTab === 'suggestions' ? 'active' : ''}`}
-          onClick={() => setActiveTab('suggestions')}
-        >
-          Suggestions ({suggestions.length})
-        </button>
-        <button 
-          className={`tab-btn ${activeTab === 'all' ? 'active' : ''}`}
-          onClick={() => setActiveTab('all')}
-        >
-          All Users
-        </button>
+      <div className="tabs-container">
+        <div className="tabs-nav">
+          <button 
+            className={`tab-button ${activeTab === 'following' ? 'active' : ''}`}
+            onClick={() => setActiveTab('following')}
+          >
+            <span className="tab-icon">👤</span>
+            <span className="tab-text">Following</span>
+            <span className="tab-count">{following.length}</span>
+          </button>
+          
+          <button 
+            className={`tab-button ${activeTab === 'followers' ? 'active' : ''}`}
+            onClick={() => setActiveTab('followers')}
+          >
+            <span className="tab-icon">👥</span>
+            <span className="tab-text">Followers</span>
+            <span className="tab-count">{followers.length}</span>
+          </button>
+          
+          <button 
+            className={`tab-button ${activeTab === 'suggestions' ? 'active' : ''}`}
+            onClick={() => setActiveTab('suggestions')}
+          >
+            <span className="tab-icon">✨</span>
+            <span className="tab-text">Suggestions</span>
+            <span className="tab-count">{suggestions.length}</span>
+          </button>
+          
+          <button 
+            className={`tab-button ${activeTab === 'all' ? 'active' : ''}`}
+            onClick={() => setActiveTab('all')}
+          >
+            <span className="tab-icon">🌐</span>
+            <span className="tab-text">All Users</span>
+            <span className="tab-count">{allUsers.length}</span>
+          </button>
+        </div>
       </div>
 
-      <div className="follow-content">
+      <div className="tab-content">
         {activeTab === 'following' && (
-          <div className="users-list">
+          <div className="users-grid">
             {following.length === 0 ? (
-              <p className="no-data">You're not following anyone yet.</p>
+              <div className="empty-state">
+                <div className="empty-icon">👤</div>
+                <h3 className="empty-title">No Following Yet</h3>
+                <p className="empty-text">Start following people to build your network!</p>
+                <button 
+                  className="empty-cta"
+                  onClick={() => setActiveTab('suggestions')}
+                >
+                  Discover People
+                </button>
+              </div>
             ) : (
               following.map(user => renderUserCard(user, true, true))
             )}
@@ -262,9 +343,13 @@ const FollowManagement: React.FC<FollowManagementProps> = ({ token }) => {
         )}
 
         {activeTab === 'followers' && (
-          <div className="users-list">
+          <div className="users-grid">
             {followers.length === 0 ? (
-              <p className="no-data">No one is following you yet.</p>
+              <div className="empty-state">
+                <div className="empty-icon">👥</div>
+                <h3 className="empty-title">No Followers Yet</h3>
+                <p className="empty-text">Share interesting content to attract followers!</p>
+              </div>
             ) : (
               followers.map(user => renderUserCard(user, true, isFollowingUser(user.id)))
             )}
@@ -272,9 +357,19 @@ const FollowManagement: React.FC<FollowManagementProps> = ({ token }) => {
         )}
 
         {activeTab === 'suggestions' && (
-          <div className="users-list">
+          <div className="users-grid">
             {suggestions.length === 0 ? (
-              <p className="no-data">No suggestions available. Follow more users to get better recommendations!</p>
+              <div className="empty-state">
+                <div className="empty-icon">✨</div>
+                <h3 className="empty-title">No Suggestions</h3>
+                <p className="empty-text">Follow more users to get personalized recommendations!</p>
+                <button 
+                  className="empty-cta"
+                  onClick={() => setActiveTab('all')}
+                >
+                  Browse All Users
+                </button>
+              </div>
             ) : (
               suggestions.map(user => renderUserCard(user, true, false))
             )}
@@ -282,7 +377,7 @@ const FollowManagement: React.FC<FollowManagementProps> = ({ token }) => {
         )}
 
         {activeTab === 'all' && (
-          <div className="users-list">
+          <div className="users-grid">
             {allUsers
               .filter(user => user.id !== getCurrentUserId())
               .map(user => renderUserCard(user, true, isFollowingUser(user.id)))

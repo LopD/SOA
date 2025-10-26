@@ -1,6 +1,7 @@
 import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios, { AxiosError } from 'axios';
+import './BlogManagement.css';
 
 interface Blog {
   id: string;
@@ -14,20 +15,11 @@ interface Blog {
   comments_count: number;
 }
 
-interface BlogImage {
-  id: string;
-  image: string;
-  alt_text: string;
-  uploaded_at: string;
-}
-
-
 interface BlogFormData {
   title: string;
   description: string;
   images: FileList | null;
 }
-
 
 interface BlogManagementProps {
   token: string;
@@ -54,6 +46,7 @@ const BlogManagement: React.FC<BlogManagementProps> = ({ token }) => {
 
   useEffect(() => {
     fetchBlogs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchBlogs = async (): Promise<void> => {
@@ -69,7 +62,6 @@ const BlogManagement: React.FC<BlogManagementProps> = ({ token }) => {
     }
   };
 
-
   const handleBlogFormChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
     const { name, value, files } = e.target as HTMLInputElement;
     if (name === 'images' && files) {
@@ -78,7 +70,6 @@ const BlogManagement: React.FC<BlogManagementProps> = ({ token }) => {
       setBlogFormData({ ...blogFormData, [name]: value });
     }
   };
-
 
   const handleCreateBlog = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
@@ -91,7 +82,7 @@ const BlogManagement: React.FC<BlogManagementProps> = ({ token }) => {
       formData.append('description', blogFormData.description);
       
       if (blogFormData.images) {
-        Array.from(blogFormData.images).forEach((file, index) => {
+        Array.from(blogFormData.images).forEach((file) => {
           formData.append('images', file);
         });
       }
@@ -99,7 +90,7 @@ const BlogManagement: React.FC<BlogManagementProps> = ({ token }) => {
       await axios.post(`${BLOG_API_URL}/blogs/`, formData, {
         headers: {
           Authorization: `Bearer ${token}`,
-          'Content-Type': 'multipart/form-data'
+          // 'Content-Type': 'multipart/form-data'
         }
       });
 
@@ -113,123 +104,213 @@ const BlogManagement: React.FC<BlogManagementProps> = ({ token }) => {
     }
   };
 
-
   const formatDate = (dateString: string): string => {
-    return new Date(dateString).toLocaleString('en-US');
+    return new Date(dateString).toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   };
 
-
   if (loading) {
-    return <div className="loading">Loading...</div>;
+    return (
+      <div className="blog-container">
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
+          <p>Loading blog posts...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="blog-management">
-      <div className="section-header">
-        <h2>Blog Posts</h2>
+    <div className="blog-container">
+      <div className="blog-hero">
+        <div className="hero-content">
+          <h1 className="hero-title">
+            <span className="hero-icon">📝</span>
+            Blog Posts
+          </h1>
+          <p className="hero-subtitle">Share your travel stories and experiences</p>
+        </div>
         <button 
-          className="btn btn-primary"
+          className={`create-blog-btn ${showCreateForm ? 'active' : ''}`}
           onClick={() => setShowCreateForm(!showCreateForm)}
         >
-          {showCreateForm ? 'Cancel' : 'Create New Blog'}
+          <span className="btn-icon">{showCreateForm ? '✕' : '✨'}</span>
+          <span>{showCreateForm ? 'Close Form' : 'Write New Blog'}</span>
         </button>
       </div>
 
-      {error && <div className="error">{error}</div>}
-      {message && <div className="success">{message}</div>}
-
-      {showCreateForm && (
-        <div className="blog-form-container">
-          <h3>Create New Blog</h3>
-          <form onSubmit={handleCreateBlog} className="blog-form">
-            <div className="form-group">
-              <label>Title:</label>
-              <input
-                type="text"
-                name="title"
-                value={blogFormData.title}
-                onChange={handleBlogFormChange}
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Description (markdown supported):</label>
-              <textarea
-                name="description"
-                value={blogFormData.description}
-                onChange={handleBlogFormChange}
-                rows={8}
-                placeholder="You can use markdown syntax..."
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Images (optional):</label>
-              <input
-                type="file"
-                name="images"
-                onChange={handleBlogFormChange}
-                multiple
-                accept="image/*"
-              />
-            </div>
-
-            <div className="form-buttons">
-              <button type="submit" className="btn btn-primary">
-                Create Blog
-              </button>
-              <button 
-                type="button" 
-                className="btn btn-secondary"
-                onClick={() => setShowCreateForm(false)}
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
+      {error && (
+        <div className="notification notification-error">
+          <span className="notification-icon">⚠️</span>
+          <span className="notification-text">{error}</span>
+        </div>
+      )}
+      
+      {message && (
+        <div className="notification notification-success">
+          <span className="notification-icon">✓</span>
+          <span className="notification-text">{message}</span>
         </div>
       )}
 
-      <div className="blogs-container">
+      {showCreateForm && (
+        <div className="create-form-wrapper">
+          <div className="create-form-card">
+            <div className="form-card-header">
+              <h2 className="form-card-title">
+                <span className="form-icon">✍️</span>
+                Create New Blog Post
+              </h2>
+            </div>
+            
+            <form onSubmit={handleCreateBlog} className="create-blog-form">
+              <div className="form-field">
+                <label htmlFor="title" className="field-label">
+                  Blog Title
+                  <span className="label-required">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="title"
+                  name="title"
+                  className="field-input"
+                  placeholder="Enter an engaging title..."
+                  value={blogFormData.title}
+                  onChange={handleBlogFormChange}
+                  required
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="description" className="field-label">
+                  Content
+                  <span className="label-required">*</span>
+                  <span className="label-hint">Markdown syntax supported</span>
+                </label>
+                <textarea
+                  id="description"
+                  name="description"
+                  className="field-textarea"
+                  placeholder="Share your story... You can use markdown for formatting (e.g., **bold**, *italic*, # headings)"
+                  value={blogFormData.description}
+                  onChange={handleBlogFormChange}
+                  rows={10}
+                  required
+                />
+                <div className="character-count">
+                  {blogFormData.description.length} characters
+                </div>
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="images" className="field-label">
+                  Images
+                  <span className="label-hint">Upload multiple images (optional)</span>
+                </label>
+                <label htmlFor="images" className="file-input-label">
+                  <span className="label-icon">🖼️</span>
+                  <span className="label-text">
+                    {blogFormData.images && blogFormData.images.length > 0
+                      ? `${blogFormData.images.length} file(s) selected`
+                      : 'Choose images'}
+                  </span>
+                </label>
+                <input
+                  type="file"
+                  id="images"
+                  name="images"
+                  className="file-input-hidden"
+                  onChange={handleBlogFormChange}
+                  multiple
+                  accept="image/*"
+                />
+              </div>
+
+              <div className="form-actions">
+                <button type="submit" className="submit-btn">
+                  <span className="btn-icon">🚀</span>
+                  Publish Blog Post
+                </button>
+                <button 
+                  type="button" 
+                  className="cancel-btn"
+                  onClick={() => setShowCreateForm(false)}
+                >
+                  <span className="btn-icon">✕</span>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <div className="blogs-section">
         {blogs.length === 0 ? (
-          <p>No blogs available.</p>
+          <div className="empty-state">
+            <div className="empty-icon">📭</div>
+            <h3 className="empty-title">No Blog Posts Yet</h3>
+            <p className="empty-text">Be the first to share your travel story!</p>
+            <button 
+              className="empty-cta"
+              onClick={() => setShowCreateForm(true)}
+            >
+              Create Your First Blog
+            </button>
+          </div>
         ) : (
           <div className="blogs-grid">
             {blogs.map((blog) => (
               <div key={blog.id} className="blog-card">
-                <div className="blog-header">
+                <div className="blog-card-header">
                   <h3 
                     onClick={() => navigate(`/blog/${blog.id}`)} 
-                    className="blog-title"
+                    className="blog-card-title"
                   >
                     {blog.title}
                   </h3>
-                  <div className="blog-meta">
-                    <span>Author: {blog.author_name}</span>
-                    <span>{formatDate(blog.created_at)}</span>
+                  <div className="blog-author-info">
+                    <div className="author-avatar">
+                      {blog.author_name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="author-details">
+                      <span className="author-name">{blog.author_name}</span>
+                      <span className="blog-date">{formatDate(blog.created_at)}</span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="blog-preview">
-                  {blog.description.length > 150 
-                    ? `${blog.description.substring(0, 150)}...`
-                    : blog.description
-                  }
+                <div className="blog-card-body">
+                  <p className="blog-preview">
+                    {blog.description.length > 200 
+                      ? `${blog.description.substring(0, 200)}...`
+                      : blog.description
+                    }
+                  </p>
                 </div>
 
-                <div className="blog-stats">
-                  <span>❤️ {blog.likes_count}</span>
-                  <span>💬 {blog.comments_count}</span>
-                </div>
-
-                <div className="blog-actions">
+                <div className="blog-card-footer">
+                  <div className="blog-stats">
+                    <div className="stat-item">
+                      <span className="stat-icon">❤️</span>
+                      <span className="stat-value">{blog.likes_count}</span>
+                    </div>
+                    <div className="stat-item">
+                      <span className="stat-icon">💬</span>
+                      <span className="stat-value">{blog.comments_count}</span>
+                    </div>
+                  </div>
                   <button 
-                    className="btn btn-sm btn-primary"
+                    className="read-more-btn"
                     onClick={() => navigate(`/blog/${blog.id}`)}
                   >
-                    Read More
+                    <span>Read More</span>
+                    <span className="btn-arrow">→</span>
                   </button>
                 </div>
               </div>
@@ -237,7 +318,6 @@ const BlogManagement: React.FC<BlogManagementProps> = ({ token }) => {
           </div>
         )}
       </div>
-
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import axios, { AxiosError } from 'axios';
 import { UserProfile, ProfileFormData } from '../types';
+import './ProfileManagement.css';
 
 const PROFILE_API_URL = 'http://localhost:8080/api/profile';
 
@@ -34,6 +35,7 @@ const ProfileManagement: React.FC<ProfileManagementProps> = ({ token }) => {
 
   useEffect(() => {
     fetchProfile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchProfile = async (): Promise<void> => {
@@ -54,7 +56,6 @@ const ProfileManagement: React.FC<ProfileManagementProps> = ({ token }) => {
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       if (axiosError.response?.status === 404) {
-        // Profile doesn't exist yet, that's ok
         setProfile(null);
         setError('');
       } else {
@@ -125,7 +126,6 @@ const ProfileManagement: React.FC<ProfileManagementProps> = ({ token }) => {
       setMessage(response.data.message || 'Profile image uploaded successfully');
       setImageFile(null);
       
-      // Reset file input
       const fileInput = document.getElementById('profileImage') as HTMLInputElement;
       if (fileInput) {
         fileInput.value = '';
@@ -140,124 +140,234 @@ const ProfileManagement: React.FC<ProfileManagementProps> = ({ token }) => {
 
   if (loading) {
     return (
-      <div className="profile-management">
-        <div className="loading">Loading profile...</div>
+      <div className="profile-container">
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
+          <p>Loading your profile...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="profile-management">
-      <h2>Profile Management</h2>
-      
-      {error && <div className="error">{error}</div>}
-      {message && <div className="success">{message}</div>}
-
-      <div className="profile-content">
-        <div className="profile-image-section">
-          <h3>Profile Image</h3>
-          <div className="current-image">
-            {profile?.profileImage ? (
-              <img 
-                src={`${PROFILE_API_URL}${profile.profileImage}`} 
-                alt="Profile image" 
-                className="profile-image-preview"
-              />
-            ) : (
-              <div className="no-image">No profile image</div>
-            )}
-          </div>
-          
-          <div className="image-upload">
-            <div className="form-group">
-              <label htmlFor="profileImage">Select new image:</label>
-              <input
-                type="file"
-                id="profileImage"
-                accept="image/*"
-                onChange={handleImageChange}
-              />
-            </div>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={handleImageUpload}
-              disabled={!imageFile || uploadingImage}
-            >
-              {uploadingImage ? 'Uploading...' : 'Upload Image'}
-            </button>
-          </div>
-        </div>
-
-        <div className="profile-form-section">
-          <h3>Personal Information</h3>
-          <form onSubmit={handleSubmit} className="profile-form">
-            <div className="form-group">
-              <label htmlFor="firstName">First Name:</label>
-              <input
-                type="text"
-                id="firstName"
-                name="firstName"
-                value={formData.firstName}
-                onChange={handleInputChange}
-                placeholder="Enter first name"
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="lastName">Last Name:</label>
-              <input
-                type="text"
-                id="lastName"
-                name="lastName"
-                value={formData.lastName}
-                onChange={handleInputChange}
-                placeholder="Enter last name"
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="motto">Motto/Quote:</label>
-              <input
-                type="text"
-                id="motto"
-                name="motto"
-                value={formData.motto}
-                onChange={handleInputChange}
-                placeholder="Enter your motto or favorite quote"
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="biography">Biography:</label>
-              <textarea
-                id="biography"
-                name="biography"
-                value={formData.biography}
-                onChange={handleInputChange}
-                placeholder="Describe yourself..."
-                rows={5}
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="btn"
-              disabled={saving}
-            >
-              {saving ? 'Saving...' : 'Save Profile'}
-            </button>
-          </form>
+    <div className="profile-container">
+      <div className="profile-header">
+        <div className="header-content">
+          <h1 className="page-title">
+            <span className="title-icon">👤</span>
+            Profile Management
+          </h1>
+          <p className="page-subtitle">Customize your personal information and appearance</p>
         </div>
       </div>
 
-      {profile && (
-        <div className="profile-info">
-          <h3>Profile Information</h3>
-          <p><strong>Created:</strong> {new Date(profile.createdAt).toLocaleString('en-US')}</p>
-          <p><strong>Last Updated:</strong> {new Date(profile.updatedAt).toLocaleString('en-US')}</p>
+      {error && (
+        <div className="notification notification-error">
+          <span className="notification-icon">⚠️</span>
+          <span className="notification-text">{error}</span>
         </div>
       )}
+      
+      {message && (
+        <div className="notification notification-success">
+          <span className="notification-icon">✓</span>
+          <span className="notification-text">{message}</span>
+        </div>
+      )}
+
+      <div className="profile-grid">
+        {/* Left Column - Profile Image */}
+        <div className="profile-card image-card">
+          <div className="card-header">
+            <h2 className="card-title">
+              <span className="card-icon">📸</span>
+              Profile Picture
+            </h2>
+          </div>
+          
+          <div className="card-body">
+            <div className="image-display-area">
+              {profile?.profileImage ? (
+                <div className="profile-avatar-large">
+                  <img 
+                    src={`${PROFILE_API_URL}${profile.profileImage}`} 
+                    alt="Profile" 
+                    className="avatar-image"
+                  />
+                  <div className="avatar-overlay">
+                    <span className="overlay-text">Change Photo</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="profile-avatar-large empty-avatar">
+                  <span className="empty-icon">👤</span>
+                  <p className="empty-text">No profile picture</p>
+                </div>
+              )}
+            </div>
+
+            <div className="upload-section">
+              <label htmlFor="profileImage" className="file-input-label">
+                <span className="label-icon">📁</span>
+                <span className="label-text">
+                  {imageFile ? imageFile.name : 'Choose an image'}
+                </span>
+              </label>
+              <input
+                type="file"
+                id="profileImage"
+                className="file-input-hidden"
+                accept="image/*"
+                onChange={handleImageChange}
+              />
+              
+              <button
+                type="button"
+                className={`upload-btn ${!imageFile || uploadingImage ? 'disabled' : ''}`}
+                onClick={handleImageUpload}
+                disabled={!imageFile || uploadingImage}
+              >
+                {uploadingImage ? (
+                  <>
+                    <span className="btn-spinner"></span>
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <span className="btn-icon">⬆️</span>
+                    Upload Image
+                  </>
+                )}
+              </button>
+            </div>
+
+            {profile && (
+              <div className="profile-meta">
+                <div className="meta-item">
+                  <span className="meta-label">Member since</span>
+                  <span className="meta-value">
+                    {new Date(profile.createdAt).toLocaleDateString('en-US', { 
+                      year: 'numeric', 
+                      month: 'long', 
+                      day: 'numeric' 
+                    })}
+                  </span>
+                </div>
+                <div className="meta-item">
+                  <span className="meta-label">Last updated</span>
+                  <span className="meta-value">
+                    {new Date(profile.updatedAt).toLocaleString('en-US', { 
+                      month: 'short', 
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column - Profile Form */}
+        <div className="profile-card info-card">
+          <div className="card-header">
+            <h2 className="card-title">
+              <span className="card-icon">✏️</span>
+              Personal Information
+            </h2>
+          </div>
+          
+          <div className="card-body">
+            <form onSubmit={handleSubmit} className="profile-form">
+              <div className="form-row">
+                <div className="form-field">
+                  <label htmlFor="firstName" className="field-label">
+                    First Name
+                  </label>
+                  <input
+                    type="text"
+                    id="firstName"
+                    name="firstName"
+                    className="field-input"
+                    placeholder="John"
+                    value={formData.firstName}
+                    onChange={handleInputChange}
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="lastName" className="field-label">
+                    Last Name
+                  </label>
+                  <input
+                    type="text"
+                    id="lastName"
+                    name="lastName"
+                    className="field-input"
+                    placeholder="Doe"
+                    value={formData.lastName}
+                    onChange={handleInputChange}
+                  />
+                </div>
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="motto" className="field-label">
+                  <span>Personal Motto</span>
+                  <span className="label-hint">✨ Your favorite quote or life philosophy</span>
+                </label>
+                <input
+                  type="text"
+                  id="motto"
+                  name="motto"
+                  className="field-input"
+                  placeholder="Live, laugh, travel"
+                  value={formData.motto}
+                  onChange={handleInputChange}
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="biography" className="field-label">
+                  <span>Biography</span>
+                  <span className="label-hint">📝 Tell us about yourself</span>
+                </label>
+                <textarea
+                  id="biography"
+                  name="biography"
+                  className="field-textarea"
+                  placeholder="Share your story, interests, travel experiences..."
+                  value={formData.biography}
+                  onChange={handleInputChange}
+                  rows={6}
+                />
+                <div className="character-count">
+                  {formData.biography.length} characters
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className={`save-btn ${saving ? 'saving' : ''}`}
+                disabled={saving}
+              >
+                {saving ? (
+                  <>
+                    <span className="btn-spinner"></span>
+                    Saving Changes...
+                  </>
+                ) : (
+                  <>
+                    <span className="btn-icon">💾</span>
+                    Save Profile
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

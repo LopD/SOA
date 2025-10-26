@@ -1,0 +1,351 @@
+
+services:
+  # Jaeger Distributed Tracing
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: soa_jaeger
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "14268:14268"  # Jaeger collector HTTP
+      - "6831:6831/udp"  # Jaeger agent UDP
+    environment:
+      COLLECTOR_OTLP_ENABLED: true
+    networks:
+      - soa_network
+
+  # ELK Stack for Log Aggregation
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    container_name: soa_elasticsearch
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - soa_network
+    restart: unless-stopped
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.10.4
+    container_name: soa_logstash
+    ports:
+      - "5044:5044"  # Beats input
+      - "12201:12201/udp"  # GELF input
+    volumes:
+      - ./elk-config/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+      - ./elk-config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+    depends_on:
+      - elasticsearch
+    networks:
+      - soa_network
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.0
+    container_name: soa_kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - xpack.security.enabled=false
+    depends_on:
+      - elasticsearch
+    networks:
+      - soa_network
+    restart: unless-stopped
+
+  # Metrics Monitoring Stack
+  prometheus:
+    image: prom/prometheus:v2.47.2
+    container_name: soa_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring-config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - soa_network
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:10.1.4
+    container_name: soa_grafana
+    ports:
+      - "3010:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring-config/grafana/dashboards:/var/lib/grafana/dashboards
+      - ./monitoring-config/grafana/provisioning:/etc/grafana/provisioning
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=false
+    depends_on:
+      - prometheus
+    networks:
+      - soa_network
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:v1.6.1
+    container_name: soa_node_exporter
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    networks:
+      - soa_network
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.47.2
+    container_name: soa_cadvisor
+    ports:
+      - "8181:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:rw
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    privileged: true
+    devices:
+      - /dev/kmsg:/dev/kmsg
+    networks:
+      - soa_network
+    restart: unless-stopped
+  postgres:
+    image: postgres:15-alpine
+    container_name: soa_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - soa_network
+
+  auth-service:
+    build: ./auth-service
+    container_name: soa_auth_service
+    ports:
+      - "3002:3000"
+      - "50051:50051"  # gRPC port
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: soa_auth
+      DB_USER: postgres
+      DB_PASSWORD: password
+      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+      GRPC_PORT: 50051
+    depends_on:
+      - postgres
+      - logstash
+    networks:
+      - soa_network
+    logging:
+      driver: gelf
+      options:
+        gelf-address: "udp://localhost:12201"
+        tag: "auth-service"
+    restart: unless-stopped
+
+  user-profile-service:
+    build: ./user-profile-service
+    container_name: soa_profile_service
+    ports:
+      - "3001:3001"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: soa_profiles
+      DB_USER: postgres
+      DB_PASSWORD: password
+      AUTH_SERVICE_URL: http://auth-service:3000
+    depends_on:
+      - postgres
+      - auth-service
+    networks:
+      - soa_network
+    volumes:
+      - profile_uploads:/app/uploads
+    restart: unless-stopped
+
+  neo4j:
+    image: neo4j:5.15-community
+    container_name: soa_neo4j
+    ports:
+      - "7474:7474"  # HTTP
+      - "7687:7687"  # Bolt
+    environment:
+      NEO4J_AUTH: neo4j/password
+      NEO4J_PLUGINS: '["apoc"]'
+      NEO4J_dbms_security_procedures_unrestricted: apoc.*
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    networks:
+      - soa_network
+    restart: unless-stopped
+
+  blog-service:
+    build: ./blog-service
+    container_name: soa_blog_service
+    ports:
+      - "3003:3003"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: soa_blog
+      DB_USER: postgres
+      DB_PASSWORD: password
+      AUTH_SERVICE_URL: http://auth-service:3000
+      FOLLOWER_SERVICE_URL: http://follower-service:3004
+      DJANGO_SECRET_KEY: your-super-secret-django-key-change-this-in-production
+    depends_on:
+      - postgres
+      - auth-service
+      - follower-service
+    networks:
+      - soa_network
+    volumes:
+      - blog_uploads:/app/media
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7.0
+    container_name: soa_mongodb
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: tour_service
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - soa_network
+    restart: unless-stopped
+
+  follower-service:
+    build: ./follower-service
+    container_name: soa_follower_service
+    ports:
+      - "3004:3004"
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: password
+      AUTH_SERVICE_URL: http://auth-service:3000
+    depends_on:
+      - neo4j
+      - auth-service
+    networks:
+      - soa_network
+    restart: unless-stopped
+
+  tour-service:
+    build: ./tour-service
+    container_name: soa_tour_service
+    ports:
+      - "3005:3005"
+      - "50052:50052"  # gRPC port
+    environment:
+      MONGODB_URI: mongodb://admin:password@mongodb:27017/tour_service?authSource=admin
+      AUTH_SERVICE_URL: http://auth-service:3000
+      GRPC_PORT: 50052
+    depends_on:
+      - mongodb
+      - auth-service
+      - logstash
+    networks:
+      - soa_network
+    volumes:
+      - tour_uploads:/app/uploads
+    logging:
+      driver: gelf
+      options:
+        gelf-address: "udp://localhost:12201"
+        tag: "tour-service"
+    restart: unless-stopped
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: soa_api_gateway
+    ports:
+      - "8080:8080"
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:3000
+      PROFILE_SERVICE_URL: http://user-profile-service:3001
+      BLOG_SERVICE_URL: http://blog-service:3003
+      FOLLOWER_SERVICE_URL: http://follower-service:3004
+      TOUR_SERVICE_URL: http://tour-service:3005
+      ALLOWED_ORIGINS: http://localhost:4000,http://frontend:4000
+      NODE_ENV: production
+      JAEGER_ENDPOINT: http://jaeger:14268/api/traces
+    depends_on:
+      - jaeger
+      - logstash
+      - auth-service
+      - user-profile-service
+      - blog-service
+      - follower-service
+      - tour-service
+    networks:
+      - soa_network
+    logging:
+      driver: gelf
+      options:
+        gelf-address: "udp://localhost:12201"
+        tag: "api-gateway"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: soa_frontend
+    ports:
+      - "4000:4000"
+    depends_on:
+      - api-gateway
+    networks:
+      - soa_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  profile_uploads:
+  blog_uploads:
+  neo4j_data:
+  neo4j_logs:
+  mongodb_data:
+  tour_uploads:
+  elasticsearch_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  soa_network:
+    driver: bridge

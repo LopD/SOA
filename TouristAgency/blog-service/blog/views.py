@@ -52,7 +52,7 @@ class BlogViewSet(viewsets.ModelViewSet):
         if self.action in ['create', 'update', 'partial_update']:
             return BlogCreateUpdateSerializer
         return BlogSerializer
-    
+
     def create(self, request, *args, **kwargs):
         try:
             # Validate basic data without serializer complications
@@ -65,17 +65,33 @@ class BlogViewSet(viewsets.ModelViewSet):
             if not user_data or not hasattr(user_data, 'id'):
                 return Response({'error': 'Authentication required'}, 
                               status=status.HTTP_401_UNAUTHORIZED)
-                              
-            blog = Blog.objects.create(
-                title=request.data['title'],
-                description=request.data['description'],
-                author_id=user_data.id,
-                author_name=user_data.username
-            )
             
-            # Return created blog using BlogSerializer
+            from django.db import transaction
+            with transaction.atomic():
+                blog = Blog.objects.create(
+                    title=request.data['title'],
+                    description=request.data['description'],
+                    author_id=user_data.id,
+                    author_name=user_data.username
+                )
+                # from rest_framework.serializers import ValidationError
+                # from .serializers import BlogImageCreationSerializer
+                # for img in request.FILES['images']:
+                #     srzled = BlogImageCreationSerializer(data={
+                #         'blog': blog
+                #         'images':File
+                #     })
+                #     srzled.is_valid(raise_exception=True)
+                #     srzled.save()
+                images = request.FILES.getlist('images')
+                for image_file in images:
+                    BlogImage.objects.create(blog=blog, image=image_file)
+            
+            # # Return created blog using BlogSerializer
             response_serializer = BlogSerializer(blog)
             return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+            
+        
             
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

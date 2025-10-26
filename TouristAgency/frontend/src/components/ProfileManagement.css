@@ -1,0 +1,515 @@
+/* Profile Management Styles */
+
+.profile-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  
+  /* ==================== HEADER ==================== */
+  
+  .profile-header {
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(99, 102, 241, 0.1));
+    border-radius: 20px;
+    border: 1px solid rgba(139, 92, 246, 0.2);
+  }
+  
+  .header-content {
+    text-align: center;
+  }
+  
+  .page-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #f9fafb;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  
+  .title-icon {
+    font-size: 2.5rem;
+  }
+  
+  .page-subtitle {
+    font-size: 1.125rem;
+    color: #9ca3af;
+    font-weight: 400;
+  }
+  
+  /* ==================== NOTIFICATIONS ==================== */
+  
+  .notification {
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    animation: slideIn 0.3s ease-out;
+  }
+  
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .notification-error {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+  
+  .notification-success {
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #86efac;
+  }
+  
+  .notification-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+  
+  .notification-text {
+    flex: 1;
+  }
+  
+  /* ==================== LOADING STATE ==================== */
+  
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    gap: 1.5rem;
+  }
+  
+  .loading-spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid rgba(139, 92, 246, 0.2);
+    border-top-color: #8b5cf6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  
+  .loading-state p {
+    font-size: 1.125rem;
+    color: #9ca3af;
+    font-weight: 500;
+  }
+  
+  /* ==================== GRID LAYOUT ==================== */
+  
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  
+  /* ==================== CARDS ==================== */
+  
+  .profile-card {
+    background: rgba(24, 24, 37, 0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .profile-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+  
+  .card-header {
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(99, 102, 241, 0.15));
+    border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+  }
+  
+  .card-title {
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: #f9fafb;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  
+  .card-icon {
+    font-size: 1.5rem;
+  }
+  
+  .card-body {
+    padding: 2rem;
+  }
+  
+  /* ==================== IMAGE CARD ==================== */
+  
+  .image-display-area {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+  
+  .profile-avatar-large {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    border: 4px solid rgba(139, 92, 246, 0.3);
+    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.2);
+    transition: all 0.3s ease;
+  }
+  
+  .profile-avatar-large:hover {
+    transform: scale(1.05);
+    border-color: rgba(139, 92, 246, 0.6);
+    box-shadow: 0 15px 40px rgba(139, 92, 246, 0.4);
+  }
+  
+  .avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .avatar-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  .profile-avatar-large:hover .avatar-overlay {
+    opacity: 1;
+  }
+  
+  .overlay-text {
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  
+  .empty-avatar {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(99, 102, 241, 0.2));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  
+  .empty-icon {
+    font-size: 4rem;
+    opacity: 0.5;
+  }
+  
+  .empty-text {
+    color: #9ca3af;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  
+  /* ==================== UPLOAD SECTION ==================== */
+  
+  .upload-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .file-input-label {
+    padding: 1rem;
+    background: rgba(15, 15, 30, 0.6);
+    border: 2px dashed rgba(139, 92, 246, 0.4);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+  }
+  
+  .file-input-label:hover {
+    background: rgba(15, 15, 30, 0.8);
+    border-color: rgba(139, 92, 246, 0.6);
+  }
+  
+  .label-icon {
+    font-size: 1.5rem;
+  }
+  
+  .label-text {
+    flex: 1;
+    color: #d1d5db;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .file-input-hidden {
+    display: none;
+  }
+  
+  .upload-btn {
+    padding: 0.875rem 1.5rem;
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  
+  .upload-btn:hover:not(.disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4);
+  }
+  
+  .upload-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .btn-icon {
+    font-size: 1.125rem;
+  }
+  
+  .btn-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  
+  /* ==================== PROFILE META ==================== */
+  
+  .profile-meta {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(139, 92, 246, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  
+  .meta-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+    font-weight: 600;
+  }
+  
+  .meta-value {
+    font-size: 0.9375rem;
+    color: #d1d5db;
+    font-weight: 500;
+  }
+  
+  /* ==================== FORM ==================== */
+  
+  .profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .field-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d1d5db;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  
+  .label-hint {
+    font-size: 0.75rem;
+    color: #6b7280;
+    font-weight: 400;
+  }
+  
+  .field-input,
+  .field-textarea {
+    padding: 0.875rem 1rem;
+    background: rgba(15, 15, 30, 0.6);
+    border: 2px solid rgba(139, 92, 246, 0.2);
+    border-radius: 12px;
+    color: #f9fafb;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.3s ease;
+  }
+  
+  .field-input:focus,
+  .field-textarea:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    background: rgba(15, 15, 30, 0.8);
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+  }
+  
+  .field-input::placeholder,
+  .field-textarea::placeholder {
+    color: #6b7280;
+  }
+  
+  .field-textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+  
+  .character-count {
+    font-size: 0.75rem;
+    color: #6b7280;
+    text-align: right;
+    margin-top: -0.25rem;
+  }
+  
+  .save-btn {
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  
+  .save-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(139, 92, 246, 0.5);
+  }
+  
+  .save-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  .save-btn.saving {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.8), rgba(99, 102, 241, 0.8));
+  }
+  
+  /* ==================== RESPONSIVE ==================== */
+  
+  @media (max-width: 1024px) {
+    .profile-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .image-card {
+      order: -1;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .page-title {
+      font-size: 2rem;
+    }
+    
+    .profile-header {
+      padding: 1.5rem;
+    }
+    
+    .card-body {
+      padding: 1.5rem;
+    }
+    
+    .profile-avatar-large {
+      width: 150px;
+      height: 150px;
+    }
+    
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .page-title {
+      font-size: 1.5rem;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .title-icon {
+      font-size: 2rem;
+    }
+    
+    .card-header {
+      padding: 1rem 1.5rem;
+    }
+    
+    .card-body {
+      padding: 1rem;
+    }
+    
+    .profile-avatar-large {
+      width: 120px;
+      height: 120px;
+    }
+  }
