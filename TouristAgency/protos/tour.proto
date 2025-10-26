@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package tour;
+
+// Tour service
+service TourService {
+  rpc CreateTour(CreateTourRequest) returns (CreateTourResponse);
+  rpc GetTour(GetTourRequest) returns (GetTourResponse);
+  rpc UpdateTour(UpdateTourRequest) returns (UpdateTourResponse);
+  rpc PublishTour(PublishTourRequest) returns (PublishTourResponse);
+  rpc GetTours(GetToursRequest) returns (GetToursResponse);
+}
+
+// Create tour request
+message CreateTourRequest {
+  string name = 1;
+  string description = 2;
+  string difficulty = 3;
+  repeated string tags = 4;
+  double price = 5;
+  repeated TransportTime transport_times = 6;
+  int32 author_id = 7;
+  string author_name = 8;
+}
+
+// Create tour response
+message CreateTourResponse {
+  bool success = 1;
+  string message = 2;
+  TourInfo tour = 3;
+}
+
+// Get tour request
+message GetTourRequest {
+  string tour_id = 1;
+  int32 user_id = 2; // Optional, for checking purchase status
+}
+
+// Get tour response
+message GetTourResponse {
+  bool success = 1;
+  TourInfo tour = 2;
+  string error = 3;
+}
+
+// Update tour request
+message UpdateTourRequest {
+  string tour_id = 1;
+  string name = 2;
+  string description = 3;
+  string difficulty = 4;
+  repeated string tags = 5;
+  double price = 6;
+  repeated TransportTime transport_times = 7;
+  int32 author_id = 8; // For authorization
+}
+
+// Update tour response
+message UpdateTourResponse {
+  bool success = 1;
+  string message = 2;
+  TourInfo tour = 3;
+}
+
+// Publish tour request
+message PublishTourRequest {
+  string tour_id = 1;
+  int32 author_id = 2; // For authorization
+}
+
+// Publish tour response
+message PublishTourResponse {
+  bool success = 1;
+  string message = 2;
+  TourInfo tour = 3;
+}
+
+// Get tours request
+message GetToursRequest {
+  string status = 1;
+  int32 author_id = 2;
+  string difficulty = 3;
+  int32 limit = 4;
+  int32 offset = 5;
+}
+
+// Get tours response
+message GetToursResponse {
+  repeated TourInfo tours = 1;
+  int32 total_count = 2;
+}
+
+// Tour information
+message TourInfo {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string difficulty = 4;
+  repeated string tags = 5;
+  string status = 6;
+  double price = 7;
+  int32 author_id = 8;
+  string author_name = 9;
+  repeated KeyPoint key_points = 10;
+  repeated Review reviews = 11;
+  double distance_km = 12;
+  repeated TransportTime transport_times = 13;
+  string published_at = 14;
+  string archived_at = 15;
+  string created_at = 16;
+  string updated_at = 17;
+}
+
+// Key point
+message KeyPoint {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  double latitude = 4;
+  double longitude = 5;
+  string image = 6;
+  int32 order = 7;
+}
+
+// Review
+message Review {
+  string id = 1;
+  int32 rating = 2;
+  string comment = 3;
+  int32 tourist_id = 4;
+  string tourist_name = 5;
+  string visit_date = 6;
+  repeated string images = 7;
+  string created_at = 8;
+  string updated_at = 9;
+}
+
+// Transport time
+message TransportTime {
+  string type = 1; // walking, bike, car
+  int32 minutes = 2;
+}

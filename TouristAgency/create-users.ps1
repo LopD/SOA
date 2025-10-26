@@ -3,10 +3,12 @@
 $AUTH_SERVICE_URL = "http://localhost:3000"
 $PROFILE_SERVICE_URL = "http://localhost:3001"
 $FOLLOWER_SERVICE_URL = "http://localhost:3004"
+$BLOG_SERVICE_URL = "http://localhost:3003"
 $REGISTER_ENDPOINT = "$AUTH_SERVICE_URL/register"
 $LOGIN_ENDPOINT = "$AUTH_SERVICE_URL/login"
 $PROFILE_ENDPOINT = "$PROFILE_SERVICE_URL/profile"
 $FOLLOW_ENDPOINT = "$FOLLOWER_SERVICE_URL/api/follow"
+$BLOG_CREATE_ENDPOINT = "$BLOG_SERVICE_URL/api/blogs-create/"
 
 # Configure how many users of each type to create
 $NUM_GUIDES = 5
@@ -127,6 +129,36 @@ function Follow-User {
     }
 }
 
+# Function to create a blog post
+function Create-Blog {
+    param(
+        [string]$token,
+        [string]$username,
+        [string]$title,
+        [string]$description
+    )
+    
+    $headers = @{
+        "Authorization" = "Bearer $token"
+        "Content-Type" = "application/json"
+    }
+    
+    $body = @{
+        title = $title
+        description = $description
+    } | ConvertTo-Json
+
+    try {
+        $response = Invoke-RestMethod -Uri $BLOG_CREATE_ENDPOINT -Method Post -Headers $headers -Body $body -ContentType "application/json"
+        Write-Host "  [BLOG] Created blog for $username : '$title'" -ForegroundColor DarkCyan
+        return $true
+    }
+    catch {
+        Write-Host "  [BLOG] Failed to create blog for $username : $($_.Exception.Message)" -ForegroundColor Yellow
+        return $false
+    }
+}
+
 # Function to set followers for a tourist
 function Set-TouristFollowers {
     param(
@@ -147,6 +179,42 @@ function Set-TouristFollowers {
         }
     } else {
         Write-Host "  [ERROR] Could not login $touristUsername to set followers" -ForegroundColor Red
+    }
+    
+    Write-Host ""
+}
+
+# Function to create blogs for a user
+function Create-UserBlogs {
+    param(
+        [string]$username,
+        [string]$password,
+        [string]$role
+    )
+    
+    # Determine how many blogs to create (random between 0 and 5)
+    $numBlogs = Get-Random -Minimum 0 -Maximum 3
+    
+    if ($numBlogs -eq 0) {
+        Write-Host "Skipping blogs for: $username (0 blogs)" -ForegroundColor Gray
+        return
+    }
+    
+    Write-Host "Creating $numBlogs blogs for: $username" -ForegroundColor White
+    
+    # Login to get the user's token
+    $token = Login-User -username $username -password $password
+    
+    if ($token) {
+        for ($i = 1; $i -le $numBlogs; $i++) {
+            $title = "$username Blog Post $i"
+            $description = "This is blog post number $i by $username. Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+            
+            Create-Blog -token $token -username $username -title $title -description $description
+            Start-Sleep -Milliseconds 100
+        }
+    } else {
+        Write-Host "  [ERROR] Could not login $username to create blogs" -ForegroundColor Red
     }
     
     Write-Host ""
@@ -234,7 +302,6 @@ Write-Host ""
 
 # Get all possible users to follow (guides and admins)
 $allFollowableUsers = @()
-$allFollowableUsers += $createdUsers.tourist
 $allFollowableUsers += $createdUsers.guides
 $allFollowableUsers += $createdUsers.admins
 
@@ -315,6 +382,28 @@ if ($allFollowableUsers.Count -eq 0) {
             Start-Sleep -Milliseconds 300
         }
     }
+}
+
+# Create blogs for all users
+Write-Host "=== Creating Blogs ===" -ForegroundColor Cyan
+Write-Host ""
+
+# Create blogs for guides
+foreach ($guide in $createdUsers.guides) {
+    Create-UserBlogs -username $guide.username -password $guide.password -role $guide.role
+    Start-Sleep -Milliseconds 200
+}
+
+# Create blogs for admins
+foreach ($admin in $createdUsers.admins) {
+    Create-UserBlogs -username $admin.username -password $admin.password -role $admin.role
+    Start-Sleep -Milliseconds 200
+}
+
+# Create blogs for tourists
+foreach ($tourist in $createdUsers.tourists) {
+    Create-UserBlogs -username $tourist.username -password $tourist.password -role $tourist.role
+    Start-Sleep -Milliseconds 200
 }
 
 Write-Host ""
