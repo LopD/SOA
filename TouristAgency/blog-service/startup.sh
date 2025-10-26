@@ -14,3 +14,4 @@ python manage.py migrate
 
 # Start Django server
 python manage.py runserver 0.0.0.0:3003
+# python.exe .\manage.py runserver 0.0.0.0:3003

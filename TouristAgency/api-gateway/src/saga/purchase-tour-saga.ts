@@ -325,7 +325,7 @@ export class PurchaseTourSaga {
   private async compensatePayment(context: SagaContext): Promise<void> {
     if (context.paymentId) {
       // Refund the payment
-      console.log(` SAGA: Refunding payment ${context.paymentId} of ${context.amount} RSD`);
+      console.log(` SAGA: Refunding payment ${context.paymentId} of ${context.amount} $`);
       // In real implementation: await paymentService.refund(context.paymentId, context.amount);
     }
   }

@@ -1,6 +1,6 @@
 
 services:
-  # Jaeger Distributed Tracing
+  # Jaeger Distributed Tracing ## FUCK SAGA I DONT HAVE TIME
   jaeger:
     image: jaegertracing/all-in-one:latest
     container_name: soa_jaeger
@@ -11,128 +11,8 @@ services:
     environment:
       COLLECTOR_OTLP_ENABLED: true
     networks:
-      - soa_network
-
-  # ELK Stack for Log Aggregation
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
-    container_name: soa_elasticsearch
-    environment:
-      - discovery.type=single-node
-      - ES_JAVA_OPTS=-Xms512m -Xmx512m
-      - xpack.security.enabled=false
-      - xpack.security.enrollment.enabled=false
-    ports:
-      - "9200:9200"
-    volumes:
-      - elasticsearch_data:/usr/share/elasticsearch/data
-    networks:
-      - soa_network
-    restart: unless-stopped
-
-  logstash:
-    image: docker.elastic.co/logstash/logstash:8.10.4
-    container_name: soa_logstash
-    ports:
-      - "5044:5044"  # Beats input
-      - "12201:12201/udp"  # GELF input
-    volumes:
-      - ./elk-config/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
-      - ./elk-config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
-    depends_on:
-      - elasticsearch
-    networks:
-      - soa_network
-    restart: unless-stopped
-
-  kibana:
-    image: docker.elastic.co/kibana/kibana:8.15.0
-    container_name: soa_kibana
-    ports:
-      - "5601:5601"
-    environment:
-      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - xpack.security.enabled=false
-    depends_on:
-      - elasticsearch
-    networks:
-      - soa_network
-    restart: unless-stopped
-
-  # Metrics Monitoring Stack
-  prometheus:
-    image: prom/prometheus:v2.47.2
-    container_name: soa_prometheus
-    ports:
-      - "9090:9090"
-    volumes:
-      - ./monitoring-config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus_data:/prometheus
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/etc/prometheus/console_libraries'
-      - '--web.console.templates=/etc/prometheus/consoles'
-      - '--storage.tsdb.retention.time=200h'
-      - '--web.enable-lifecycle'
-    networks:
-      - soa_network
-    restart: unless-stopped
-
-  grafana:
-    image: grafana/grafana:10.1.4
-    container_name: soa_grafana
-    ports:
-      - "3010:3000"
-    volumes:
-      - grafana_data:/var/lib/grafana
-      - ./monitoring-config/grafana/dashboards:/var/lib/grafana/dashboards
-      - ./monitoring-config/grafana/provisioning:/etc/grafana/provisioning
-    environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin123
-      - GF_USERS_ALLOW_SIGN_UP=false
-    depends_on:
-      - prometheus
-    networks:
-      - soa_network
-    restart: unless-stopped
-
-  node-exporter:
-    image: prom/node-exporter:v1.6.1
-    container_name: soa_node_exporter
-    ports:
-      - "9100:9100"
-    volumes:
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
-      - /:/rootfs:ro
-    command:
-      - '--path.procfs=/host/proc'
-      - '--path.rootfs=/rootfs'
-      - '--path.sysfs=/host/sys'
-      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
-    networks:
-      - soa_network
-    restart: unless-stopped
-
-  cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.47.2
-    container_name: soa_cadvisor
-    ports:
-      - "8181:8080"
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:rw
-      - /sys:/sys:ro
-      - /var/lib/docker:/var/lib/docker:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    privileged: true
-    devices:
-      - /dev/kmsg:/dev/kmsg
-    networks:
-      - soa_network
-    restart: unless-stopped
+      - my_network
+  
   postgres:
     image: postgres:15-alpine
     container_name: soa_postgres
@@ -145,7 +25,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
     networks:
-      - soa_network
+      - my_network
 
   auth-service:
     build: ./auth-service
@@ -158,19 +38,13 @@ services:
       DB_PORT: 5432
       DB_NAME: soa_auth
       DB_USER: postgres
-      DB_PASSWORD: password
-      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+      DB_PASSWORD: ftn
+      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production ## idk put something
       GRPC_PORT: 50051
     depends_on:
       - postgres
-      - logstash
     networks:
-      - soa_network
-    logging:
-      driver: gelf
-      options:
-        gelf-address: "udp://localhost:12201"
-        tag: "auth-service"
+      - my_network
     restart: unless-stopped
 
   user-profile-service:
@@ -183,13 +57,13 @@ services:
       DB_PORT: 5432
       DB_NAME: soa_profiles
       DB_USER: postgres
-      DB_PASSWORD: password
+      DB_PASSWORD: ftn
       AUTH_SERVICE_URL: http://auth-service:3000
     depends_on:
       - postgres
       - auth-service
     networks:
-      - soa_network
+      - my_network
     volumes:
       - profile_uploads:/app/uploads
     restart: unless-stopped
@@ -208,7 +82,7 @@ services:
       - neo4j_data:/data
       - neo4j_logs:/logs
     networks:
-      - soa_network
+      - my_network
     restart: unless-stopped
 
   blog-service:
@@ -221,7 +95,7 @@ services:
       DB_PORT: 5432
       DB_NAME: soa_blog
       DB_USER: postgres
-      DB_PASSWORD: password
+      DB_PASSWORD: ftn
       AUTH_SERVICE_URL: http://auth-service:3000
       FOLLOWER_SERVICE_URL: http://follower-service:3004
       DJANGO_SECRET_KEY: your-super-secret-django-key-change-this-in-production
@@ -230,7 +104,7 @@ services:
       - auth-service
       - follower-service
     networks:
-      - soa_network
+      - my_network
     volumes:
       - blog_uploads:/app/media
     restart: unless-stopped
@@ -247,7 +121,7 @@ services:
     volumes:
       - mongodb_data:/data/db
     networks:
-      - soa_network
+      - my_network
     restart: unless-stopped
 
   follower-service:
@@ -264,7 +138,7 @@ services:
       - neo4j
       - auth-service
     networks:
-      - soa_network
+      - my_network
     restart: unless-stopped
 
   tour-service:
@@ -282,7 +156,7 @@ services:
       - auth-service
       - logstash
     networks:
-      - soa_network
+      - my_network
     volumes:
       - tour_uploads:/app/uploads
     logging:
@@ -308,19 +182,18 @@ services:
       JAEGER_ENDPOINT: http://jaeger:14268/api/traces
     depends_on:
       - jaeger
-      - logstash
       - auth-service
       - user-profile-service
       - blog-service
       - follower-service
       - tour-service
     networks:
-      - soa_network
-    logging:
-      driver: gelf
-      options:
-        gelf-address: "udp://localhost:12201"
-        tag: "api-gateway"
+      - my_network
+    # logging:
+    #   driver: gelf
+    #   options:
+    #     gelf-address: "udp://localhost:12201"
+    #     tag: "api-gateway"
     restart: unless-stopped
 
   frontend:
@@ -331,7 +204,7 @@ services:
     depends_on:
       - api-gateway
     networks:
-      - soa_network
+      - my_network
     restart: unless-stopped
 
 volumes:
@@ -342,10 +215,7 @@ volumes:
   neo4j_logs:
   mongodb_data:
   tour_uploads:
-  elasticsearch_data:
-  prometheus_data:
-  grafana_data:
 
 networks:
-  soa_network:
+  my_network:
     driver: bridge

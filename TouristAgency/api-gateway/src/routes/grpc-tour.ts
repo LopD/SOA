@@ -88,6 +88,7 @@ router.post('/', jsonParser, verifyTokenGrpc, async (req: any, res: Response) =>
       return res.status(400).json({ error: 'Name, description, and difficulty are required' });
     }
 
+    console.log("DEBUG: ",req.user, " ",req.user.role," ")
     if (req.user.role !== 'guide') {
       return res.status(403).json({ error: 'Only guides can create tours' });
     }
@@ -213,7 +214,7 @@ router.put('/batch-status', jsonParser, verifyTokenGrpc, async (req: any, res: R
   try {
     const { updates } = req.body; // Array of {tourId, status}
 
-    if (req.user.role !== 'vodič') {
+    if (req.user.role !== 'guide') {
       return res.status(403).json({ error: 'Only guides can update tour statuses' });
     }
 
@@ -315,7 +316,7 @@ router.put('/:id/archive', jsonParser, verifyTokenGrpc, async (req: any, res: Re
   try {
     const { id } = req.params;
 
-    if (req.user.role !== 'vodič') {
+    if (req.user.role !== 'guide') {
       return res.status(403).json({ error: 'Only guides can archive tours' });
     }
 
@@ -348,6 +349,7 @@ router.post('/grpc/tours', jsonParser, verifyTokenGrpc, async (req: any, res: Re
       return res.status(400).json({ error: 'Name, description, and difficulty are required' });
     }
 
+    console.log("DEBUG: ",req.user, " ",req.user.role," ")
     if (req.user.role !== 'guide') {
       return res.status(403).json({ error: 'Only guides can create tours' });
     }

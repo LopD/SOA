@@ -111,10 +111,13 @@ interface Review {
   _id: string;
   userId: number;
   userName: string;
+  user_name: string;
+  tourist_name: string;
   rating: number;
   comment: string;
   images: string[];
   createdAt: string;
+  created_at: string;
 }
 
 interface TransportTime {
@@ -581,7 +584,7 @@ const TourViewer: React.FC = () => {
       const token = localStorage.getItem('token');
       const role = localStorage.getItem('role') || '';
       
-      if (role === 'vodič') {
+      if (role === 'guide') {
         // For guides, use the dedicated endpoint to fetch all their tours
         const userId = localStorage.getItem('userId');
         console.log('📋 Fetching tours for guide with userId:', userId);
@@ -634,16 +637,17 @@ const TourViewer: React.FC = () => {
   };
 
   const handleTourSelect = (tour: Tour) => {
+    // console.log("---------------------handleTourSelect()=>",tour)
     setSelectedTour(tour);
     setHasPurchasedTour(false); // Reset purchase status
-    if (tour && userRole === 'turista') {
+    if (tour && userRole === 'tourist') {
       fetchUserPositions(tour._id);
       checkTourPurchase(tour._id);
     }
   };
 
   const checkTourPurchase = async (tourId: string) => {
-    if (userRole !== 'turista') return;
+    if (userRole !== 'tourist') return;
     
     setCheckingPurchase(true);
     try {
@@ -938,7 +942,7 @@ const TourViewer: React.FC = () => {
   };
 
   const addToCart = async () => {
-    if (!selectedTour || userRole !== 'turista') return;
+    if (!selectedTour || userRole !== 'tourist') return;
 
     setPurchasing(true);
     try {
@@ -966,7 +970,7 @@ const TourViewer: React.FC = () => {
   };
 
   const startTour = async () => {
-    if (!selectedTour || userRole !== 'turista') return;
+    if (!selectedTour || userRole !== 'tourist') return;
 
     setStartingTour(true);
     try {
@@ -1012,7 +1016,7 @@ const TourViewer: React.FC = () => {
   };
 
   const submitReview = async () => {
-    if (!selectedTour || userRole !== 'turista') return;
+    if (!selectedTour || userRole !== 'tourist') return;
 
     try {
       const token = localStorage.getItem('token');
@@ -1040,6 +1044,7 @@ const TourViewer: React.FC = () => {
       const updatedTour = await axios.get(`http://localhost:8080/api/tours/${selectedTour._id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      // console.log("----------------------updatedTour=>",updatedTour)
       setSelectedTour(updatedTour.data);
       
       // Update tours list
@@ -1058,6 +1063,21 @@ const TourViewer: React.FC = () => {
   const renderStars = (rating: number) => {
     return '★'.repeat(rating) + '☆'.repeat(5 - rating);
   };
+  
+  // const extractFilePath = (url: string) => {
+  //   try {
+  //     console.log("url=",url)
+  //     const parsedUrl = new URL(url);
+  //     console.log("parsedUrl=",parsedUrl)
+  //     console.log("ret value=",parsedUrl.pathname.startsWith('/') ? parsedUrl.pathname.slice(1) : parsedUrl.pathname)
+  //     // Remove the leading slash from pathname if it exists
+  //     return parsedUrl.pathname.startsWith('/')
+  //       ? parsedUrl.pathname.slice(1)
+  //       : parsedUrl.pathname;
+  //   } catch {
+  //     throw new Error(`Invalid URL format for ${url}`);
+  //   }
+  // }
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -1082,10 +1102,10 @@ const TourViewer: React.FC = () => {
         <div className="tours-sidebar">
           <div className="sidebar-header">
             <h3>
-{console.log('🔍 DEBUG: userRole check for header:', userRole, userRole === 'vodič')}
-              {userRole === 'vodič' ? `My Tours (${tours.length})` : `Available Tours (${tours.length})`}
+{console.log('🔍 DEBUG: userRole check for header:', userRole, userRole === 'guide')}
+              {userRole === 'guide' ? `My Tours (${tours.length})` : `Available Tours (${tours.length})`}
             </h3>
-            {userRole === 'vodič' && Object.keys(statusChanges).length > 0 && (
+            {userRole === 'guide' && Object.keys(statusChanges).length > 0 && (
               <button 
                 className="btn-apply"
                 onClick={applyStatusChanges}
@@ -1142,8 +1162,8 @@ const TourViewer: React.FC = () => {
                 </div>
                 
                 {/* Status management and edit for guides */}
-                {console.log('🔍 DEBUG: Tour management check:', userRole === 'vodič', tour.authorId === userId, tour.authorId, userId)}
-                {userRole === 'vodič' && tour.authorId === userId && (
+                {console.log('🔍 DEBUG: Tour management check:', userRole === 'guide', tour.authorId === userId, tour.authorId, userId)}
+                {userRole === 'guide' && tour.authorId === userId && (
                   <div className="tour-management" onClick={(e) => e.stopPropagation()}>
                     <div className="status-controls">
                       <label htmlFor={`status-${tour._id}`}>Status:</label>
@@ -1194,7 +1214,7 @@ const TourViewer: React.FC = () => {
                 </div>
                 <div className="tour-actions">
                   {/* Guide actions */}
-                  {userRole === 'vodič' && selectedTour.authorId === userId && (
+                  {userRole === 'guide' && selectedTour.authorId === userId && (
                     <>
                       {selectedTour.status === 'draft' && (
                         <button 
@@ -1218,7 +1238,7 @@ const TourViewer: React.FC = () => {
                   )}
                   
                   {/* Tourist actions */}
-                  {userRole === 'turista' && (
+                  {userRole === 'tourist' && (
                     <>
                       {selectedTour.status === 'published' && !hasPurchasedTour && !checkingPurchase && (
                         <button 
@@ -1271,7 +1291,7 @@ const TourViewer: React.FC = () => {
                   />
                   
                   {/* Key Points - Only show to purchased tourists and guides/admins */}
-                  {(userRole !== 'turista' || hasPurchasedTour) && (selectedTour.keyPoints || []).map((keyPoint, index) => (
+                  {(userRole !== 'tourist' || hasPurchasedTour) && (selectedTour.keyPoints || []).map((keyPoint, index) => (
                     <Marker
                       key={keyPoint._id}
                       position={[keyPoint.latitude, keyPoint.longitude]}
@@ -1298,7 +1318,7 @@ const TourViewer: React.FC = () => {
                   ))}
                   
                   {/* Show only start point for non-purchased tourists */}
-                  {userRole === 'turista' && !hasPurchasedTour && selectedTour.keyPoints && selectedTour.keyPoints.length > 0 && (
+                  {userRole === 'tourist' && !hasPurchasedTour && selectedTour.keyPoints && selectedTour.keyPoints.length > 0 && (
                     <Marker
                       position={[selectedTour.keyPoints[0].latitude, selectedTour.keyPoints[0].longitude]}
                     >
@@ -1312,7 +1332,7 @@ const TourViewer: React.FC = () => {
                   )}
                   
                   {/* Tour Route - Only show to purchased tourists and guides/admins */}
-                  {(userRole !== 'turista' || hasPurchasedTour) && (selectedTour.keyPoints || []).length > 1 && (
+                  {(userRole !== 'tourist' || hasPurchasedTour) && (selectedTour.keyPoints || []).length > 1 && (
                     <Polyline
                       positions={(selectedTour.keyPoints || []).map(kp => [kp.latitude, kp.longitude])}
                       color="#2196F3"
@@ -1348,13 +1368,13 @@ const TourViewer: React.FC = () => {
                 <div className="tour-stats">
                   <div className="stat">
                     <span className="stat-value">
-                      {userRole !== 'turista' || hasPurchasedTour 
+                      {userRole !== 'tourist' || hasPurchasedTour 
                         ? (selectedTour.keyPoints || []).length
                         : '?' 
                       }
                     </span>
                     <span className="stat-label">
-                      {userRole !== 'turista' || hasPurchasedTour ? 'Key Points' : 'Key Points (Hidden)'}
+                      {userRole !== 'tourist' || hasPurchasedTour ? 'Key Points' : 'Key Points (Hidden)'}
                     </span>
                   </div>
                   <div className="stat">
@@ -1411,7 +1431,7 @@ const TourViewer: React.FC = () => {
                 )}
 
                 {/* Distance breakdown between keypoints - Only for purchased tours */}
-                {(userRole !== 'turista' || hasPurchasedTour) && selectedTour.keyPoints && selectedTour.keyPoints.length > 1 && (
+                {(userRole !== 'tourist' || hasPurchasedTour) && selectedTour.keyPoints && selectedTour.keyPoints.length > 1 && (
                   <div className="distance-breakdown">
                     <h4>Distance Between Key Points</h4>
                     <div className="distance-list">
@@ -1428,7 +1448,7 @@ const TourViewer: React.FC = () => {
                 )}
                 
                 {/* Message for non-purchased tourists */}
-                {userRole === 'turista' && !hasPurchasedTour && (
+                {userRole === 'tourist' && !hasPurchasedTour && (
                   <div className="purchase-required-message">
                     <h4>🔒 Detailed Tour Information</h4>
                     <p>Purchase this tour to see:</p>
@@ -1443,7 +1463,7 @@ const TourViewer: React.FC = () => {
               </div>
 
               {/* Review Form for Tourists */}
-              {userRole === 'turista' && (
+              {userRole === 'tourist' && (
                 <div className="review-form">
                   <h4>Leave a Review</h4>
                   {checkingPurchase ? (
@@ -1515,10 +1535,11 @@ const TourViewer: React.FC = () => {
                   {(selectedTour.reviews || []).map(review => (
                     <div key={review._id} className="review-item">
                       <div className="review-header">
-                        <span className="reviewer-name">{review.userName}</span>
+                        <span className="reviewer-name">{review.userName || review.tourist_name} </span>
                         <span className="review-rating">{renderStars(review.rating)}</span>
                         <span className="review-date">
-                          {new Date(review.createdAt).toLocaleDateString()}
+                          {new Date(review.createdAt || review.created_at).toLocaleDateString()}
+                          {review.createdAt}
                         </span>
                       </div>
                       <p className="review-comment">{review.comment}</p>
@@ -1527,7 +1548,8 @@ const TourViewer: React.FC = () => {
                           {(review.images || []).map((image, index) => (
                             <img
                               key={index}
-                              src={`http://localhost:8080${image}`}
+                              // src={`http://localhost:8080${image}`}
+                              src={`http://localhost:3005${image}`}
                               alt="Review"
                               className="review-image"
                             />

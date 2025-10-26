@@ -1,0 +1,79 @@
+
+// Config for typescript
+{
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "type": "node",
+        "request": "launch",
+        "name": "Debug TS (via ts-node)",
+        "runtimeExecutable": "npx",
+        "runtimeArgs": [
+          "ts-node-dev",
+          "--respawn",
+          "--transpile-only",
+          "--inspect",
+          "src/index.ts"
+        ],
+        // "cwd":"${workspaceFolder}",
+        // "program": "${workspaceFolder}\\TouristAgency\\auth-service\\src\\index.ts",
+        
+        // auth-service
+        // "cwd": "${workspaceFolder}/TouristAgency/auth-service",
+        // "program": "${workspaceFolder}/TouristAgency/auth-service/src/index.ts",
+        
+        // user-profile-service
+        // "cwd": "${workspaceFolder}/TouristAgency/user-profile-service",
+        // "program": "${workspaceFolder}/TouristAgency/user-profile-service/src/index.ts",
+
+        // follower-service
+        // "cwd": "${workspaceFolder}/TouristAgency/follower-service",
+        // "program": "${workspaceFolder}/TouristAgency/follower-service/src/index.ts",
+        
+        // tour-service
+        // "cwd": "${workspaceFolder}/TouristAgency/tour-service",
+        // "program": "${workspaceFolder}/TouristAgency/tour-service/src/index.ts",
+        
+        // api-gateway
+        "cwd": "${workspaceFolder}/TouristAgency/api-gateway",
+        "program": "${workspaceFolder}/TouristAgency/api-gateway/src/index.ts",
+        
+        // frontend
+        // "cwd": "${workspaceFolder}/TouristAgency/frontend",
+        // "program": "${workspaceFolder}/TouristAgency/frontend/src/index.ts",
+
+        // "envFile": "${workspaceFolder}/.env",
+        "skipFiles": ["<node_internals>/**"],
+        "console": "integratedTerminal",
+        "restart": true
+      }
+    ]
+  }
+  
+
+
+
+
+//   {
+//     // Use IntelliSense to learn about possible attributes.
+//     // Hover to view descriptions of existing attributes.
+//     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+//     "version": "0.2.0",
+//     "configurations": [
+//         {
+//             "name": "Python Debugger: Django",
+//             "type": "debugpy",
+//             "request": "launch",
+//             "args": [
+//                 "runserver",
+//                 "0.0.0.0:3003"
+//             ],
+//             "django": true,
+//             "autoStartBrowser": false,
+//             "cwd": "${workspaceFolder}/TouristAgency/blog-service",
+//             "program": "${workspaceFolder}/TouristAgency/blog-service/manage.py",
+//         }
+//     ]
+// }
+
+
